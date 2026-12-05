@@ -358,16 +358,17 @@ def main(n=5):
     if not (REPO / ".git").exists():
         sys.exit("repo-click clone missing")
     compute_pass_to_pass()
-    # keep tasks already accepted in earlier runs
-    done = sorted(p.name for p in TASKS.iterdir() if (p / "task.toml").exists())
+    # keep tasks already accepted in earlier runs; track how many are pre-existing
+    initial = sorted(p.name for p in TASKS.iterdir() if (p / "task.toml").exists())
+    done = list(initial)
     taken = []
     for p in TASKS.iterdir():
         m = re.search(r'^title = (".*")$', (p / "task.toml").read_text(encoding="utf-8"), re.M) if (p / "task.toml").exists() else None
         if m:
             taken.append(json.loads(m.group(1)))
-    # cycle through every seed (up to 3 passes) until n tasks are accepted
+    # cycle through every seed (up to 3 passes) until n NEW tasks are accepted
     for seed_idx in range(len(SEEDS) * 3):
-        if len(done) >= n:
+        if len(done) - len(initial) >= n:
             break
         seed = SEEDS[seed_idx % len(SEEDS)]
         feedback = None

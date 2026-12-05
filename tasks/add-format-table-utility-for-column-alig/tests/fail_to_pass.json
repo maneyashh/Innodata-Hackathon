@@ -1,0 +1,4 @@
+[
+ "tests/test_feature.py::test_format_table_basic",
+ "tests/test_feature.py::test_format_table_empty"
+]

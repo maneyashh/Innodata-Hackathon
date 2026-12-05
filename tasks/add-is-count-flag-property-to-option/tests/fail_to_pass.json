@@ -1,0 +1,4 @@
+[
+ "tests/test_feature.py::test_is_count_flag_true",
+ "tests/test_feature.py::test_is_count_flag_false"
+]

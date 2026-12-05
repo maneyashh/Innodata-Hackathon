@@ -1,0 +1,4 @@
+[
+ "tests/test_feature.py::test_case_insensitive_choice_accepts_different_case",
+ "tests/test_feature.py::test_case_insensitive_choice_respects_explicit_case_sensitive_flag"
+]

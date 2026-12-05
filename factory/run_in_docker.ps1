@@ -4,7 +4,7 @@
 # through this process only; they are never printed or written to disk.
 param([int]$Count = 5)
 $ErrorActionPreference = 'Stop'
-$Root = Split-Path -Parent $PSScriptRoot
+$Root = (Split-Path -Parent $PSScriptRoot) -replace "\\", "/"
 Set-Location $Root
 
 $names = 'GROQ_API_KEY','GROQ_API_KEY_2','GROQ_API_KEY_3','GROQ_API_KEY_4','GROQ_API_KEY_5','GROQ_API_KEY_6',

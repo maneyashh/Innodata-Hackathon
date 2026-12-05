@@ -1,0 +1,3 @@
+[
+ "tests/test_feature.py::test_usage_error_custom_hint_shown"
+]
