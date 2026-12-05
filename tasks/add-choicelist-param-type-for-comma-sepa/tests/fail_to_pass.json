@@ -1,0 +1,7 @@
+[
+ "tests/test_feature.py::test_choicelist_basic",
+ "tests/test_feature.py::test_choicelist_case_insensitive",
+ "tests/test_feature.py::test_choicelist_invalid_value",
+ "tests/test_feature.py::test_choicelist_name_and_repr",
+ "tests/test_feature.py::test_choicelist_case_sensitive_by_default"
+]

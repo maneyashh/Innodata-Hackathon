@@ -1,0 +1,11 @@
+{
+    "task": {
+        "path": "tasks\\add-choicelist-param-type-for-comma-sepa"
+    },
+    "trial_name": "add-choicelist-param-type-for-co__Jdu7DJG",
+    "trials_dir": "jobs\\val-nop-add-choicelist-param-type-for-comma-sepa",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "bce651f1-3cfe-45ef-839b-41a453ed6f38"
+}

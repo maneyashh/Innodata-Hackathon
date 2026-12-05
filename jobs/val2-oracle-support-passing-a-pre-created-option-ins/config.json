@@ -1,0 +1,9 @@
+{
+    "job_name": "val2-oracle-support-passing-a-pre-created-option-ins",
+    "quiet": true,
+    "tasks": [
+        {
+            "path": "tasks\\support-passing-a-pre-created-option-ins"
+        }
+    ]
+}

@@ -1,0 +1,4 @@
+[
+ "tests/test_feature.py::test_option_accepts_precreated_option_instance",
+ "tests/test_feature.py::test_option_raises_type_error_when_param_and_other_args_given"
+]

@@ -1,0 +1,14 @@
+{
+    "job_name": "val-nop-support-passing-a-pre-created-option-ins",
+    "quiet": true,
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks\\support-passing-a-pre-created-option-ins"
+        }
+    ]
+}

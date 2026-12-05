@@ -1,0 +1,530 @@
+{
+  "add-choices-str-helper-to-choice": {
+    "reference_f2p_passing": "2/2",
+    "mutants": 3,
+    "killed": 2,
+    "score": 0.67,
+    "details": [
+      {
+        "file": "src/click/types.py",
+        "line": 474,
+        "op": "None -> False",
+        "original": "def choices_str(self, ctx: Context | None = None) -> str:",
+        "mutant": "def choices_str(self, ctx: Context | False = None) -> str:",
+        "killed": false
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 479,
+        "op": "return \", \".join(self._normalized_mapping(ctx=ctx).values()) -> return None",
+        "original": "return \", \".join(self._normalized_mapping(ctx=ctx).values())",
+        "mutant": "return None",
+        "killed": true
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 479,
+        "op": "\", \" -> string literal",
+        "original": "return \", \".join(self._normalized_mapping(ctx=ctx).values())",
+        "mutant": "return \", X\".join(self._normalized_mapping(ctx=ctx).values())",
+        "killed": true
+      }
+    ]
+  },
+  "add-invoke-with-input-lines-convenience": {
+    "reference_f2p_passing": "5/5",
+    "mutants": 12,
+    "killed": 11,
+    "score": 0.92,
+    "details": [
+      {
+        "file": "src/click/testing.py",
+        "line": 411,
+        "op": "None -> False",
+        "original": "def _invoke_with_input_lines(cli, args=None, input_lines=None, **kwargs):",
+        "mutant": "def _invoke_with_input_lines(cli, args=False, input_lines=None, **kwargs):",
+        "killed": false
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 417,
+        "op": "is not -> is",
+        "original": "if input_lines is not None:",
+        "mutant": "if input_lines is None:",
+        "killed": true
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 417,
+        "op": "not -> (removed)",
+        "original": "if input_lines is not None:",
+        "mutant": "if input_lines is None:",
+        "killed": true
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 417,
+        "op": "None -> False",
+        "original": "if input_lines is not None:",
+        "mutant": "if input_lines is not False:",
+        "killed": true
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 418,
+        "op": "\"input\" -> string literal",
+        "original": "if \"input\" in kwargs:",
+        "mutant": "if \"inputX\" in kwargs:",
+        "killed": true
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 419,
+        "op": "and -> or",
+        "original": "raise ValueError(\"Cannot provide both 'input' and 'input_lines'.\")",
+        "mutant": "raise ValueError(\"Cannot provide both 'input' or 'input_lines'.\")",
+        "killed": true
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 419,
+        "op": "\"Cannot provide both 'input' and 'input_lines'.\" -> string literal",
+        "original": "raise ValueError(\"Cannot provide both 'input' and 'input_lines'.\")",
+        "mutant": "raise ValueError(\"Cannot provide both 'input' and 'input_lines'.X\")",
+        "killed": true
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 420,
+        "op": "\"\\n\" -> string literal",
+        "original": "input_data = \"\\n\".join(input_lines)",
+        "mutant": "input_data = \"\\nX\".join(input_lines)",
+        "killed": true
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 421,
+        "op": "not -> (removed)",
+        "original": "if not input_data.endswith(\"\\n\"):",
+        "mutant": "if input_data.endswith(\"\\n\"):",
+        "killed": true
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 421,
+        "op": "\"\\n\" -> string literal",
+        "original": "if not input_data.endswith(\"\\n\"):",
+        "mutant": "if not input_data.endswith(\"\\nX\"):",
+        "killed": true
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 422,
+        "op": "\"\\n\" -> string literal",
+        "original": "input_data += \"\\n\"",
+        "mutant": "input_data += \"\\nX\"",
+        "killed": true
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 423,
+        "op": "\"input\" -> string literal",
+        "original": "kwargs[\"input\"] = input_data",
+        "mutant": "kwargs[\"inputX\"] = input_data",
+        "killed": true
+      }
+    ]
+  },
+  "add-pretty-join-options-with-slash-separ": {
+    "reference_f2p_passing": "4/4",
+    "mutants": 8,
+    "killed": 8,
+    "score": 1.0,
+    "details": [
+      {
+        "file": "src/click/formatting.py",
+        "line": 342,
+        "op": "False -> True",
+        "original": "any_prefix_is_slash = False",
+        "mutant": "any_prefix_is_slash = True",
+        "killed": true
+      },
+      {
+        "file": "src/click/formatting.py",
+        "line": 346,
+        "op": "== -> !=",
+        "original": "if prefix == \"/\":",
+        "mutant": "if prefix != \"/\":",
+        "killed": true
+      },
+      {
+        "file": "src/click/formatting.py",
+        "line": 346,
+        "op": "\"/\" -> string literal",
+        "original": "if prefix == \"/\":",
+        "mutant": "if prefix == \"/X\":",
+        "killed": true
+      },
+      {
+        "file": "src/click/formatting.py",
+        "line": 347,
+        "op": "True -> False",
+        "original": "any_prefix_is_slash = True",
+        "mutant": "any_prefix_is_slash = False",
+        "killed": true
+      },
+      {
+        "file": "src/click/formatting.py",
+        "line": 353,
+        "op": "\" / \" -> string literal",
+        "original": "\" / \".join(x[1] for x in rv)",
+        "mutant": "\" / X\".join(x[1] for x in rv)",
+        "killed": true
+      },
+      {
+        "file": "src/click/formatting.py",
+        "line": 354,
+        "op": "== -> !=",
+        "original": "if len(rv) == 2",
+        "mutant": "if len(rv) != 2",
+        "killed": true
+      },
+      {
+        "file": "src/click/formatting.py",
+        "line": 355,
+        "op": "\", \" -> string literal",
+        "original": "else \", \".join(x[1] for x in rv)",
+        "mutant": "else \", X\".join(x[1] for x in rv)",
+        "killed": true
+      },
+      {
+        "file": "src/click/formatting.py",
+        "line": 357,
+        "op": "return formatted, any_prefix_is_slash -> return None",
+        "original": "return formatted, any_prefix_is_slash",
+        "mutant": "return None",
+        "killed": true
+      }
+    ]
+  },
+  "add-underline-support-for-headings-in-he": {
+    "reference_f2p_passing": "2/2",
+    "mutants": 5,
+    "killed": 4,
+    "score": 0.8,
+    "details": [
+      {
+        "file": "src/click/formatting.py",
+        "line": 217,
+        "op": "None -> False",
+        "original": "def write_section_heading(self, heading: str) -> None:",
+        "mutant": "def write_section_heading(self, heading: str) -> False:",
+        "killed": false
+      },
+      {
+        "file": "src/click/formatting.py",
+        "line": 219,
+        "op": "> -> >=",
+        "original": "self.write(f\"{'':>{self.current_indent}}{heading}:\\n\")",
+        "mutant": "self.write(f\"{'':>={self.current_indent}}{heading}:\\n\")",
+        "killed": true
+      },
+      {
+        "file": "src/click/formatting.py",
+        "line": 219,
+        "op": "\"{'':>{self.current_indent}}{heading}:\\n\" -> string literal",
+        "original": "self.write(f\"{'':>{self.current_indent}}{heading}:\\n\")",
+        "mutant": "self.write(f\"{'':>{self.current_indent}}{heading}:\\nX\")",
+        "killed": true
+      },
+      {
+        "file": "src/click/formatting.py",
+        "line": 220,
+        "op": "> -> >=",
+        "original": "self.write(f\"{'':>{self.current_indent}}{'-' * len(heading)}\\n\")",
+        "mutant": "self.write(f\"{'':>={self.current_indent}}{'-' * len(heading)}\\n\")",
+        "killed": true
+      },
+      {
+        "file": "src/click/formatting.py",
+        "line": 220,
+        "op": "\"{'':>{self.current_indent}}{'-' * len(heading)}\\n\" -> string literal",
+        "original": "self.write(f\"{'':>{self.current_indent}}{'-' * len(heading)}\\n\")",
+        "mutant": "self.write(f\"{'':>{self.current_indent}}{'-' * len(heading)}\\nX\")",
+        "killed": true
+      }
+    ]
+  },
+  "support-callback-chain-in-option-decorat": {
+    "reference_f2p_passing": "4/4",
+    "mutants": 5,
+    "killed": 4,
+    "score": 0.8,
+    "details": [
+      {
+        "file": "src/click/decorators.py",
+        "line": 371,
+        "op": "\"callback\" -> string literal",
+        "original": "if \"callback\" in attrs:",
+        "mutant": "if \"callbackX\" in attrs:",
+        "killed": true
+      },
+      {
+        "file": "src/click/decorators.py",
+        "line": 372,
+        "op": "\"callback\" -> string literal",
+        "original": "cb = attrs[\"callback\"]",
+        "mutant": "cb = attrs[\"callbackX\"]",
+        "killed": true
+      },
+      {
+        "file": "src/click/decorators.py",
+        "line": 375,
+        "op": "None -> False",
+        "original": "result = None",
+        "mutant": "result = False",
+        "killed": false
+      },
+      {
+        "file": "src/click/decorators.py",
+        "line": 378,
+        "op": "return result -> return None",
+        "original": "return result",
+        "mutant": "return None",
+        "killed": true
+      },
+      {
+        "file": "src/click/decorators.py",
+        "line": 380,
+        "op": "\"callback\" -> string literal",
+        "original": "attrs[\"callback\"] = _combined",
+        "mutant": "attrs[\"callbackX\"] = _combined",
+        "killed": true
+      }
+    ]
+  },
+  "add-choicelist-param-type-for-comma-sepa": {
+    "reference_f2p_passing": "5/5",
+    "mutants": 8,
+    "killed": 6,
+    "score": 0.75,
+    "details": [
+      {
+        "file": "src/click/types.py",
+        "line": 509,
+        "op": "\"choicelist\" -> string literal",
+        "original": "name = \"choicelist\"",
+        "mutant": "name = \"choicelistX\"",
+        "killed": true
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 514,
+        "op": "True -> False",
+        "original": "case_sensitive: bool = True,",
+        "mutant": "case_sensitive: bool = False,",
+        "killed": true
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 515,
+        "op": "\",\" -> string literal",
+        "original": "separator: str = \",\",",
+        "mutant": "separator: str = \",X\",",
+        "killed": true
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 516,
+        "op": "None -> False",
+        "original": ") -> None:",
+        "mutant": ") -> False:",
+        "killed": false
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 521,
+        "op": "None -> False",
+        "original": "self, value: t.Any, param: Parameter | None, ctx: Context | None",
+        "mutant": "self, value: t.Any, param: Parameter | False, ctx: Context | None",
+        "killed": false
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 538,
+        "op": "return result -> return None",
+        "original": "return result",
+        "mutant": "return None",
+        "killed": true
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 541,
+        "op": "return f\"ChoiceList({list(self._choice.choices)})\" -> return None",
+        "original": "return f\"ChoiceList({list(self._choice.choices)})\"",
+        "mutant": "return None",
+        "killed": true
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 541,
+        "op": "\"ChoiceList({list(self._choice.choices)})\" -> string literal",
+        "original": "return f\"ChoiceList({list(self._choice.choices)})\"",
+        "mutant": "return f\"ChoiceList({list(self._choice.choices)})X\"",
+        "killed": true
+      }
+    ]
+  },
+  "add-positivefloat-param-type-for-values": {
+    "reference_f2p_passing": "3/3",
+    "mutants": 3,
+    "killed": 2,
+    "score": 0.67,
+    "details": [
+      {
+        "file": "src/click/types.py",
+        "line": 661,
+        "op": "and -> or",
+        "original": "display_value = int(rv) if isinstance(rv, float) and rv.is_integer() else rv",
+        "mutant": "display_value = int(rv) if isinstance(rv, float) or rv.is_integer() else rv",
+        "killed": true
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 798,
+        "op": "None -> False",
+        "original": "def __init__(self) -> None:",
+        "mutant": "def __init__(self) -> False:",
+        "killed": false
+      },
+      {
+        "file": "src/click/types.py",
+        "line": 799,
+        "op": "True -> False",
+        "original": "super().__init__(min=0, min_open=True)",
+        "mutant": "super().__init__(min=0, min_open=False)",
+        "killed": true
+      }
+    ]
+  },
+  "add-public-format-option-helper": {
+    "reference_f2p_passing": "3/3",
+    "mutants": 3,
+    "killed": 3,
+    "score": 1.0,
+    "details": [
+      {
+        "file": "src/click/formatting.py",
+        "line": 311,
+        "op": "False -> True",
+        "original": "def format_option(option: str, is_flag: bool = False) -> str:",
+        "mutant": "def format_option(option: str, is_flag: bool = True) -> str:",
+        "killed": true
+      },
+      {
+        "file": "src/click/formatting.py",
+        "line": 316,
+        "op": "return f\"{option}{' (flag)' if is_flag else ''}\" -> return None",
+        "original": "return f\"{option}{' (flag)' if is_flag else ''}\"",
+        "mutant": "return None",
+        "killed": true
+      },
+      {
+        "file": "src/click/formatting.py",
+        "line": 316,
+        "op": "\"{option}{' (flag)' if is_flag else ''}\" -> string literal",
+        "original": "return f\"{option}{' (flag)' if is_flag else ''}\"",
+        "mutant": "return f\"{option}{' (flag)' if is_flag else ''}X\"",
+        "killed": true
+      }
+    ]
+  },
+  "allow-list-of-strings-as-input-to-clirun": {
+    "reference_f2p_passing": "1/1",
+    "mutants": 1,
+    "killed": 1,
+    "score": 1.0,
+    "details": [
+      {
+        "file": "src/click/testing.py",
+        "line": 464,
+        "op": "\"\\n\" -> string literal",
+        "original": "input = \"\\n\".join(map(str, input))",
+        "mutant": "input = \"\\nX\".join(map(str, input))",
+        "killed": true
+      }
+    ]
+  },
+  "support-passing-a-pre-created-option-ins": {
+    "reference_f2p_passing": "2/2",
+    "mutants": 8,
+    "killed": 6,
+    "score": 0.75,
+    "details": [
+      {
+        "file": "src/click/decorators.py",
+        "line": 350,
+        "op": "None -> False",
+        "original": "cls: type[Option] | None = None,",
+        "mutant": "cls: type[Option] | False = None,",
+        "killed": false
+      },
+      {
+        "file": "src/click/decorators.py",
+        "line": 351,
+        "op": "None -> False",
+        "original": "param: Option | None = None,",
+        "mutant": "param: Option | False = None,",
+        "killed": false
+      },
+      {
+        "file": "src/click/decorators.py",
+        "line": 372,
+        "op": "is not -> is",
+        "original": "if param is not None:",
+        "mutant": "if param is None:",
+        "killed": true
+      },
+      {
+        "file": "src/click/decorators.py",
+        "line": 372,
+        "op": "not -> (removed)",
+        "original": "if param is not None:",
+        "mutant": "if param is None:",
+        "killed": true
+      },
+      {
+        "file": "src/click/decorators.py",
+        "line": 372,
+        "op": "None -> False",
+        "original": "if param is not None:",
+        "mutant": "if param is not False:",
+        "killed": true
+      },
+      {
+        "file": "src/click/decorators.py",
+        "line": 373,
+        "op": "or -> and",
+        "original": "if param_decls or attrs:",
+        "mutant": "if param_decls and attrs:",
+        "killed": true
+      },
+      {
+        "file": "src/click/decorators.py",
+        "line": 374,
+        "op": "\"When 'param' is provided, no other arguments may be given\" -> string literal",
+        "original": "raise TypeError(\"When 'param' is provided, no other arguments may be given\")",
+        "mutant": "raise TypeError(\"When 'param' is provided, no other arguments may be givenX\")",
+        "killed": true
+      },
+      {
+        "file": "src/click/decorators.py",
+        "line": 377,
+        "op": "None -> False",
+        "original": "if cls is None:",
+        "mutant": "if cls is False:",
+        "killed": true
+      }
+    ]
+  }
+}

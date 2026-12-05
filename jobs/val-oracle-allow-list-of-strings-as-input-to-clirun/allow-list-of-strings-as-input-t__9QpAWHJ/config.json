@@ -1,0 +1,8 @@
+{
+    "task": {
+        "path": "tasks\\allow-list-of-strings-as-input-to-clirun"
+    },
+    "trial_name": "allow-list-of-strings-as-input-t__9QpAWHJ",
+    "trials_dir": "jobs\\val-oracle-allow-list-of-strings-as-input-to-clirun",
+    "job_id": "8ed5e6be-a81b-47ba-9873-dc061c049637"
+}

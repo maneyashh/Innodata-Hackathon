@@ -1,0 +1,9 @@
+{
+    "job_name": "val2-oracle-add-public-format-option-helper",
+    "quiet": true,
+    "tasks": [
+        {
+            "path": "tasks\\add-public-format-option-helper"
+        }
+    ]
+}

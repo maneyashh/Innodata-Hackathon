@@ -1,0 +1,5 @@
+[
+ "tests/test_feature.py::test_positive_float_accepts_positive_value",
+ "tests/test_feature.py::test_positive_float_rejects_zero_and_negative",
+ "tests/test_feature.py::test_positive_float_non_integer_negative_keeps_decimal"
+]

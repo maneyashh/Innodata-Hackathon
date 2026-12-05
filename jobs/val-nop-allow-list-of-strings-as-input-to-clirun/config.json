@@ -1,0 +1,14 @@
+{
+    "job_name": "val-nop-allow-list-of-strings-as-input-to-clirun",
+    "quiet": true,
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks\\allow-list-of-strings-as-input-to-clirun"
+        }
+    ]
+}

@@ -1,0 +1,11 @@
+# Local scratch and clones (rebuilt by the Docker generator)
+work/
+repo-click/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Local run logs and markers
+/*.log
+/*.done

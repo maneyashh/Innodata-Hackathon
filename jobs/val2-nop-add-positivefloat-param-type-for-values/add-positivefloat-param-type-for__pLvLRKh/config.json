@@ -1,0 +1,11 @@
+{
+    "task": {
+        "path": "tasks\\add-positivefloat-param-type-for-values"
+    },
+    "trial_name": "add-positivefloat-param-type-for__pLvLRKh",
+    "trials_dir": "jobs\\val2-nop-add-positivefloat-param-type-for-values",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "f8b9656c-eca4-48ee-85f4-ed573f5de2a9"
+}

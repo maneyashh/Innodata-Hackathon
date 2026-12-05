@@ -1,0 +1,11 @@
+{
+    "task": {
+        "path": "tasks\\allow-list-of-strings-as-input-to-clirun"
+    },
+    "trial_name": "allow-list-of-strings-as-input-t__u64LExu",
+    "trials_dir": "jobs\\val-nop-allow-list-of-strings-as-input-to-clirun",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "1afca691-b851-4b41-ac24-c4e3e95da56a"
+}

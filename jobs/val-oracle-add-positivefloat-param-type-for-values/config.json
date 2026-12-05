@@ -1,0 +1,9 @@
+{
+    "job_name": "val-oracle-add-positivefloat-param-type-for-values",
+    "quiet": true,
+    "tasks": [
+        {
+            "path": "tasks\\add-positivefloat-param-type-for-values"
+        }
+    ]
+}

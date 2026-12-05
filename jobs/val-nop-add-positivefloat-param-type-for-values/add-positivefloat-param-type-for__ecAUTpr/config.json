@@ -1,0 +1,11 @@
+{
+    "task": {
+        "path": "tasks\\add-positivefloat-param-type-for-values"
+    },
+    "trial_name": "add-positivefloat-param-type-for__ecAUTpr",
+    "trials_dir": "jobs\\val-nop-add-positivefloat-param-type-for-values",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "ac93105c-ea15-4f9d-9978-d8e6ab983566"
+}

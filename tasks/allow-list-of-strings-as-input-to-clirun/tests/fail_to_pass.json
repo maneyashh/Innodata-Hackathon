@@ -1,0 +1,3 @@
+[
+ "tests/test_feature.py::test_cli_runner_accepts_list_input"
+]

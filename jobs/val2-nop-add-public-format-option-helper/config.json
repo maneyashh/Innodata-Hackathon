@@ -1,0 +1,14 @@
+{
+    "job_name": "val2-nop-add-public-format-option-helper",
+    "quiet": true,
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks\\add-public-format-option-helper"
+        }
+    ]
+}

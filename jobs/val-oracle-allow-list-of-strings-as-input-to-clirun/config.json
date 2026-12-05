@@ -1,0 +1,9 @@
+{
+    "job_name": "val-oracle-allow-list-of-strings-as-input-to-clirun",
+    "quiet": true,
+    "tasks": [
+        {
+            "path": "tasks\\allow-list-of-strings-as-input-to-clirun"
+        }
+    ]
+}

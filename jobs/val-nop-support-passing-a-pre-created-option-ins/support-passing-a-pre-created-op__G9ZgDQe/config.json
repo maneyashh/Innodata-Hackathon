@@ -1,0 +1,11 @@
+{
+    "task": {
+        "path": "tasks\\support-passing-a-pre-created-option-ins"
+    },
+    "trial_name": "support-passing-a-pre-created-op__G9ZgDQe",
+    "trials_dir": "jobs\\val-nop-support-passing-a-pre-created-option-ins",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "6e2cba93-1c22-4d08-9336-c4e9ed7bea31"
+}

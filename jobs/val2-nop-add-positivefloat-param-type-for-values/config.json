@@ -1,0 +1,14 @@
+{
+    "job_name": "val2-nop-add-positivefloat-param-type-for-values",
+    "quiet": true,
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks\\add-positivefloat-param-type-for-values"
+        }
+    ]
+}

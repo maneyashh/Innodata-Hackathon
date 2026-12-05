@@ -1,0 +1,14 @@
+{
+    "job_name": "val2-nop-add-choicelist-param-type-for-comma-sepa",
+    "quiet": true,
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks\\add-choicelist-param-type-for-comma-sepa"
+        }
+    ]
+}

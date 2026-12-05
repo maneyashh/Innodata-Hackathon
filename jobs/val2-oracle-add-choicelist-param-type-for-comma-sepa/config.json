@@ -1,0 +1,9 @@
+{
+    "job_name": "val2-oracle-add-choicelist-param-type-for-comma-sepa",
+    "quiet": true,
+    "tasks": [
+        {
+            "path": "tasks\\add-choicelist-param-type-for-comma-sepa"
+        }
+    ]
+}

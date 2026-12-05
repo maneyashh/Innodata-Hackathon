@@ -1,0 +1,11 @@
+{
+    "task": {
+        "path": "tasks\\add-public-format-option-helper"
+    },
+    "trial_name": "add-public-format-option-helper__X7Ds2N3",
+    "trials_dir": "jobs\\val-nop-add-public-format-option-helper",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "99ebe1d0-567c-416b-8c85-06e847c76ee0"
+}
