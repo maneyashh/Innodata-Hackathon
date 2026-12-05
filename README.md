@@ -7,6 +7,7 @@ Generates five verified feature-development tasks in Harbor 0.25 format from the
 - `factory/` - the generator (`generate.py`), the verifier template (`grade.py`), the mutation tester (`mutate.py`), the Docker setup (`Dockerfile`) and launchers (`run_in_docker.ps1`, `run_in_docker.sh`).
 - `validate.sh` - runs the Harbor `oracle` and `nop` checks for every task.
 - `ui/` - the local viewer (`python ui/server.py`, then open http://127.0.0.1:8765).
+- `site/` - static copy of the viewer for Vercel (`vercel.json` serves this folder). It reads `site/tasks.json`, which `python factory/export_site.py` regenerates from `tasks/` and `jobs/`. Generation is local-only.
 - `evidence/mutation.json` - mutation-testing results.
 - `jobs/` - Harbor validation run output for the five tasks.
 - `work/` is local scratch and is not committed (the Docker run rebuilds what it needs).

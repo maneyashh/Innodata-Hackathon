@@ -1,0 +1,44 @@
+{
+  "tasks": [
+    {
+      "slug": "add-choicelist-param-type-for-comma-sepa",
+      "title": "Add ChoiceList param type for comma\u2011separated multiple choices",
+      "description": "Add ChoiceList param type for comma\u2011separated multiple choices",
+      "instruction": "## Overview\nAdd a new public param type `ChoiceList` that allows a single option/argument value to represent a list of choices separated by a delimiter (default `,`). Each element is validated using the existing `Choice` logic, preserving case\u2011sensitivity handling and returning the original choice objects.\n\n## Behaviour\n* **Class** `ChoiceList` lives in `src/click/types.py` and subclasses `ParamType`.\n* **Constructor** `ChoiceList(choices: Iterable[_ValueT_co], case_sensitive: bool = True, separator: str = \",\")`\n  * `choices` \u2013 same as for `Choice`.\n  * `case_sensitive` \u2013 forwarded to the internal `Choice` instance.\n  * `separator` \u2013 string used to split the incoming value (default comma).\n* **`convert(value, param, ctx)`**\n  * If `value` is a list/tuple, each element is validated.\n  * Otherwise `value` is split on `separator`, stripped of surrounding whitespace, empty parts are ignored.\n  * Each part is converted via an internal `Choice` instance; any invalid element raises the same `BadParameter` error as `Choice`.\n  * Returns a `list` of the original choice objects, preserving order.\n* **`name`** \u2013 set to `\"choicelist\"`.\n* **`__repr__`** \u2013 returns `\"ChoiceList([...])\"` showing the underlying choices.\n\n## Example usage\n```python\n@click.command()\n@click.option(\"--colors\", type=click.types.ChoiceList([\"red\", \"green\", \"blue\"]))\ndef cli(colors):\n    click.echo(str(colors))\n\n# ``--colors red,blue`` prints \"['red', 'blue']\"\n```\n\nThe implementation must not alter existing behaviour of `Choice` or any other type.\n\nAll work happens in `/app` (the click repository) and tests are run with `pytest` from `/app`.\n",
+      "oracle": 1.0,
+      "nop": 0.0
+    },
+    {
+      "slug": "add-positivefloat-param-type-for-values",
+      "title": "Add PositiveFloat param type for values greater than zero",
+      "description": "Add PositiveFloat param type for values greater than zero",
+      "instruction": "## Description\nCreate a new public param type `PositiveFloat` that only accepts floating\u2011point values strictly greater than zero. It should be a thin subclass of the existing `FloatRange` with `min=0` and `min_open=True`.\n\n* In **src/click/types.py** add the class implementation after the `FloatRange` definition.\n* The class must have a docstring explaining its purpose and a `__init__` that calls `super().__init__(min=0, min_open=True)`.\n* Ensure the class is importable via `from click.types import PositiveFloat`.\n\n## Behaviour\n* When used as a parameter type, `PositiveFloat` should accept any positive float (e.g. `0.1`, `5`).\n* It must reject zero and negative numbers. The error message should be the same as the generic `FloatRange` error, but the offending value should be displayed without a trailing `.0` when it is an integer value (e.g. `-1` instead of `-1.0`).\n* The range description shown in help should be `x>0`.\n\n## Examples\n```python\n@click.command()\n@click.option(\"--value\", type=click.types.PositiveFloat())\ndef cli(value):\n    click.echo(f\"{value}\")\n```\nRunning `cli --value 2` prints `2.0`.\nRunning `cli --value -1` fails with:\n```\nError: Invalid value for '--value': -1 is not in the range x>0.\n```\n",
+      "oracle": 1.0,
+      "nop": 0.0
+    },
+    {
+      "slug": "add-public-format-option-helper",
+      "title": "Add public format_option helper",
+      "description": "Add public format_option helper",
+      "instruction": "Add a new public function `format_option(option: str, is_flag: bool = False) -> str` to `click.formatting`. The function returns the option string unchanged unless `is_flag` is ``True``, in which case it appends ``\" (flag)\"``. The function should be documented with a docstring. No changes to existing behaviour are required.\n\n**Example**\n```python\nfrom click.formatting import format_option\n\nassert format_option(\"--verbose\", True) == \"--verbose (flag)\"\nassert format_option(\"--output\", False) == \"--output\"\n```\n\nThe implementation should be added after the existing `HelpFormatter.getvalue` method, keeping the original method unchanged. Tests will be run with `pytest` from the repository root (`/app`).\n",
+      "oracle": 1.0,
+      "nop": 0.0
+    },
+    {
+      "slug": "allow-list-of-strings-as-input-to-clirun",
+      "title": "Allow list of strings as input to CliRunner.isolation",
+      "description": "Allow list of strings as input to CliRunner.isolation",
+      "instruction": "Update `CliRunner.isolation` to accept a list or tuple of strings as the `input` argument. When `input` is a sequence, join its elements with a newline character (`\"\\n\"`) to produce the input stream. This should be transparent to existing callers that pass a string, bytes, or file\u2011like object. Add a short description to the docstring noting the new accepted type.\n\n**Behaviour**\n- `CliRunner.isolation(input=seq)` where `seq` is a `list` or `tuple` of strings.\n- The sequence is converted to a single string using `\"\\n\".join(seq)` before being passed to `make_input_stream`.\n- The rest of the isolation logic remains unchanged.\n- No change to exit codes or error messages; the method continues to raise `ValueError` for unsupported `capture` values as before.\n\n**Example**\n```python\nimport click\nfrom click.testing import CliRunner\n\n@click.command()\ndef cli():\n    a = click.prompt('First')\n    b = click.prompt('Second')\n    click.echo(f\"{a}-{b}\")\n\nrunner = CliRunner(echo_stdin=True)\nresult = runner.invoke(cli, input=[\"hello\", \"world\"])\nprint(result.output)\n# Output contains:\n# First: hello\n# Second: world\n# hello-world\n```\n\nAll work should be done in the `/app` directory. Tests are executed with `pytest` from `/app`.\n",
+      "oracle": 1.0,
+      "nop": 0.0
+    },
+    {
+      "slug": "support-passing-a-pre-created-option-ins",
+      "title": "Support passing a pre\u2011created Option instance to @option",
+      "description": "Support passing a pre\u2011created Option instance to @option",
+      "instruction": "Add a new keyword argument ``param`` to the ``click.option`` decorator. When ``param`` is supplied it must be an ``Option`` instance and no other positional arguments or keyword attributes may be given. The decorator should attach the provided ``Option`` directly to the command instead of constructing a new one. Raise ``TypeError`` with a clear message if ``param`` is used together with other arguments.\n\n**Public API changes**\n- Signature of ``click.option`` becomes:\n  ```python\n  def option(*param_decls: str, cls: type[Option] | None = None, param: Option | None = None, **attrs: Any) -> Callable[[FC], FC]:\n  ```\n- New docstring sections for the ``param`` argument.\n- Behaviour: if ``param`` is not ``None`` the decorator uses that instance; otherwise it behaves exactly as before.\n\n**Examples**\n```python\nimport click\n\nclass MyOption(click.Option):\n    def __init__(self, *args, **kwargs):\n        super().__init__(*args, **kwargs)\n        self.my_flag = True\n\nmy_opt = MyOption([\"--my\"], is_flag=True, default=False)\n\n@click.command()\n@click.option(param=my_opt)\ndef cli(my):\n    click.echo(str(my))\n```\nRunning ``cli --my`` prints ``True``.\n\n```python\n# Incorrect usage \u2013 raises TypeError\n@click.command()\n@click.option(param=my_opt, is_flag=True)  # <-- error\ndef bad():\n    pass\n```\n",
+      "oracle": 1.0,
+      "nop": 0.0
+    }
+  ]
+}

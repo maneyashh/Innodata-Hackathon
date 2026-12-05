@@ -116,6 +116,7 @@
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pill = (label, r) => {
   if (r === null || r === undefined) return `<span class="pill none">${label} · not run</span>`;
+  if (label === "nop") return r === 0 ? `<span class="pill pass">nop · blocked (expected)</span>` : `<span class="pill fail">nop · passed (unexpected)</span>`;
   return r === 1 ? `<span class="pill pass">${label} · pass</span>` : `<span class="pill fail">${label} · fail</span>`;
 };
 async function loadTasks() {
