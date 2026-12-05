@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks\\allow-list-of-strings-as-input-to-clirun"
+    },
+    "trial_name": "allow-list-of-strings-as-input-t__bn2xRmj",
+    "trials_dir": "jobs\\final\\val-nop-allow-list-of-strings-as-input-to-clirun",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "785f3de2-bc44-4fcb-a2d1-de39ac908124"
+}

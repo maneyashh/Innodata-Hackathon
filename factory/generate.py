@@ -311,6 +311,7 @@ keywords = ["python", "click", "feature"]
 repo = "{REPO_URL}"
 base_commit = "{BASE}"
 repo_version = "8.5.1"
+license = "BSD-3-Clause"  # pallets/click LICENSE.txt
 track = "track-1-feature"
 title = {json.dumps(cand["title"])}
 

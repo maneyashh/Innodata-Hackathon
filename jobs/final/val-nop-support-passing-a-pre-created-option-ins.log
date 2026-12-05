@@ -1,0 +1,23 @@
+  1/1 Mean: 0.000 ---------------------------------------- 0:00:25 0:00:00
+
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 25s
+Results written to 
+jobs\final\val-nop-support-passing-a-pre-created-option-ins\result.json
+Inspect results by running `harbor view jobs\final`
+Share results by running `harbor upload 
+jobs\final\val-nop-support-passing-a-pre-created-option-ins`
+

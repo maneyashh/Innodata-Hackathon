@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks\\support-passing-a-pre-created-option-ins"
+    },
+    "trial_name": "support-passing-a-pre-created-op__QEhrcqu",
+    "trials_dir": "jobs\\final\\val-nop-support-passing-a-pre-created-option-ins",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "b41f92ac-989d-4de1-aabd-7379bfca46e8"
+}

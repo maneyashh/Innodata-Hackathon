@@ -1,0 +1,14 @@
+{
+    "job_name": "val-oracle-add-positivefloat-param-type-for-values",
+    "jobs_dir": "jobs\\final",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "tasks\\add-positivefloat-param-type-for-values"
+        }
+    ]
+}

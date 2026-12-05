@@ -1,0 +1,19 @@
+{
+    "job_name": "val-nop-add-public-format-option-helper",
+    "jobs_dir": "jobs\\final",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks\\add-public-format-option-helper"
+        }
+    ]
+}

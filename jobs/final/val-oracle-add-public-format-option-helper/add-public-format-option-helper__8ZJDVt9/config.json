@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks\\add-public-format-option-helper"
+    },
+    "trial_name": "add-public-format-option-helper__8ZJDVt9",
+    "trials_dir": "jobs\\final\\val-oracle-add-public-format-option-helper",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "26773c7f-98c0-4dc8-b9da-dfe510ca8077"
+}

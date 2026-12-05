@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks\\add-public-format-option-helper"
+    },
+    "trial_name": "add-public-format-option-helper__YYYaehp",
+    "trials_dir": "jobs\\final\\val-nop-add-public-format-option-helper",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "f7705ec5-8248-494f-9f28-6a02ebfcf2a0"
+}

@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks\\add-positivefloat-param-type-for-values"
+    },
+    "trial_name": "add-positivefloat-param-type-for__NHJhbmZ",
+    "trials_dir": "jobs\\final\\val-nop-add-positivefloat-param-type-for-values",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "a25aa54c-d412-4b9b-855f-d2756f0d6aef"
+}

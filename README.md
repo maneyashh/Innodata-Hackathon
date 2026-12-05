@@ -2,6 +2,8 @@
 
 Generates five verified feature-development tasks in Harbor 0.25 format from the click repo at commit `08b803cf32ceb2ae6a772c62d5da42757a897d44`.
 
+**Run the pipeline:** `powershell -ExecutionPolicy Bypass -File factory/run_in_docker.ps1 5` (steps below). Design, models, validation numbers, and manual fixes are in [TECHNICAL.md](TECHNICAL.md).
+
 ## What is here
 - `tasks/` - the five accepted live-generated task packages (`instruction.md`, `solution/`, `tests/`, `environment/Dockerfile`, `task.toml`).
 - `factory/` - the generator (`generate.py`), the verifier template (`grade.py`), the mutation tester (`mutate.py`), the Docker setup (`Dockerfile`) and launchers (`run_in_docker.ps1`, `run_in_docker.sh`).
@@ -23,7 +25,7 @@ The script builds the image, computes the pass-to-pass baseline inside Linux (26
 ## Validation
 Each task was checked with Harbor 0.25.0:
 - `nop` (no change) must score 0.0 and `oracle` (reference patch) must score 1.0.
-- Results are in `jobs/val-*` (and `jobs/val2-*` for the last two re-checks). Run `bash validate.sh` to repeat them.
+- Final run (all five tasks, `-k 1 --no-delete -y`, after the license change): `jobs/final/`. Results: nop 0.0 and oracle 1.0 for all five tasks. Older runs are in `jobs/val-*` and `jobs/val2-*`. Run `bash validate.sh` to repeat the final run.
 
 | Task | nop | oracle |
 |---|---|---|

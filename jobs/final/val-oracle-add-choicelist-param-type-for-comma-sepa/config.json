@@ -1,0 +1,14 @@
+{
+    "job_name": "val-oracle-add-choicelist-param-type-for-comma-sepa",
+    "jobs_dir": "jobs\\final",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "tasks\\add-choicelist-param-type-for-comma-sepa"
+        }
+    ]
+}

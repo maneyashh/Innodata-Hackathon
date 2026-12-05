@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks\\support-passing-a-pre-created-option-ins"
+    },
+    "trial_name": "support-passing-a-pre-created-op__rVWmFeT",
+    "trials_dir": "jobs\\final\\val-oracle-support-passing-a-pre-created-option-ins",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "6a08ea89-bf05-497f-af3f-e73f7f8feaa8"
+}

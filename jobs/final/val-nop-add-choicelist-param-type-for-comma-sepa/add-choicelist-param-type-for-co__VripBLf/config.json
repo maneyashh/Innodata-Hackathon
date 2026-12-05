@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "tasks\\add-choicelist-param-type-for-comma-sepa"
+    },
+    "trial_name": "add-choicelist-param-type-for-co__VripBLf",
+    "trials_dir": "jobs\\final\\val-nop-add-choicelist-param-type-for-comma-sepa",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "73332214-9509-402a-84b6-4099d2f93127"
+}

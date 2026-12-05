@@ -9,6 +9,7 @@ keywords = ["python", "click", "feature"]
 repo = "https://github.com/pallets/click"
 base_commit = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
 repo_version = "8.5.1"
+license = "BSD-3-Clause"
 track = "track-1-feature"
 title = "Add ChoiceList param type for comma\u2011separated multiple choices"
 

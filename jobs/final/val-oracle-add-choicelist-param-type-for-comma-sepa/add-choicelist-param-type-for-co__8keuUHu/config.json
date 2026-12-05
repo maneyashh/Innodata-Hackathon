@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks\\add-choicelist-param-type-for-comma-sepa"
+    },
+    "trial_name": "add-choicelist-param-type-for-co__8keuUHu",
+    "trials_dir": "jobs\\final\\val-oracle-add-choicelist-param-type-for-comma-sepa",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "02abc265-0e15-4670-b532-7331158e48f2"
+}

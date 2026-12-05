@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks\\add-positivefloat-param-type-for-values"
+    },
+    "trial_name": "add-positivefloat-param-type-for__DC9WszM",
+    "trials_dir": "jobs\\final\\val-oracle-add-positivefloat-param-type-for-values",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "389528b7-827d-433c-9d30-e3f6bf47281f"
+}

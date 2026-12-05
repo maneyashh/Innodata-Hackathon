@@ -1,0 +1,14 @@
+{
+    "job_name": "val-oracle-allow-list-of-strings-as-input-to-clirun",
+    "jobs_dir": "jobs\\final",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "tasks\\allow-list-of-strings-as-input-to-clirun"
+        }
+    ]
+}

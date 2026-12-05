@@ -1,0 +1,19 @@
+{
+    "job_name": "val-nop-support-passing-a-pre-created-option-ins",
+    "jobs_dir": "jobs\\final",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks\\support-passing-a-pre-created-option-ins"
+        }
+    ]
+}

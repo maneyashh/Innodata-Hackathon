@@ -1,0 +1,23 @@
+  1/1 Mean: 1.000 ---------------------------------------- 0:00:26 0:00:00
+
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 26s
+Results written to 
+jobs\final\val-oracle-add-positivefloat-param-type-for-values\result.json
+Inspect results by running `harbor view jobs\final`
+Share results by running `harbor upload 
+jobs\final\val-oracle-add-positivefloat-param-type-for-values`
+

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "tasks\\allow-list-of-strings-as-input-to-clirun"
+    },
+    "trial_name": "allow-list-of-strings-as-input-t__L2Lhryp",
+    "trials_dir": "jobs\\final\\val-oracle-allow-list-of-strings-as-input-to-clirun",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "cdc4292a-5a3a-4156-90d9-b242331c46ad"
+}
