@@ -17,6 +17,32 @@ TASKS = ROOT / "tasks"
 BASE = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
 REPO_URL = "https://github.com/pallets/click"
 MODEL = os.environ.get("FACTORY_MODEL", "openai/gpt-oss-120b")
+STATUS = WORK / "status.json"  # live pipeline stage; the UI status bar reads it
+
+
+def status(stage, detail="", **extra):
+    """Record the current pipeline stage. Merges into work/status.json."""
+    WORK.mkdir(exist_ok=True)
+    data = {}
+    for _ in range(5):  # the UI may be reading the file at the same moment
+        try:
+            data = json.loads(STATUS.read_text(encoding="utf-8"))
+            break
+        except FileNotFoundError:
+            break
+        except (OSError, ValueError):
+            time.sleep(0.2)
+    data.update(extra)
+    data.update(stage=stage, detail=detail, updated=time.time())
+    tmp = WORK / "status.tmp"
+    tmp.write_text(json.dumps(data), encoding="utf-8")
+    for _ in range(10):
+        try:
+            os.replace(tmp, STATUS)
+            return
+        except PermissionError:
+            time.sleep(0.2)
+    print("  (status update skipped: file busy)")
 
 # Five distinct focus areas so the tasks don't overlap.
 SEEDS = [
@@ -95,12 +121,14 @@ def llm(messages, max_tokens=6000):
             headers={"Authorization": f"Bearer {key}",
                      "Content-Type": "application/json",
                      "User-Agent": "Mozilla/5.0"})
+        status("propose", f"Asking {model} for one new feature")
         try:
             with urllib.request.urlopen(req, timeout=300) as r:
                 return json.load(r)["choices"][0]["message"]["content"]
         except Exception as e:  # rate limit / transient: switch key and retry
             last = e
             print(f"  llm retry {attempt} ({model}): {e}")
+            status("propose", f"{model} did not answer ({'rate limit' if '429' in str(e) else 'error'}); switching provider")
             if "413" in str(e):
                 raise
             if any(code in str(e) for code in ("402", "403", "404", "410")):
@@ -234,6 +262,7 @@ def generate_candidate(idx, seed, taken, feedback=None):
 
 def validate(slug, cand):
     """Returns (ok, feedback, info)."""
+    status("apply", "Applying the proposed edits to a clean copy of pallets/click")
     wt = make_worktree(slug)
     try:
         apply_edits(wt, cand["edits"])
@@ -246,6 +275,7 @@ def validate(slug, cand):
         return False, ("test_file contains no test_ functions. test_file must be the full Python test source code, "
                        "not a file path. Start it with the imports and include def test_... functions."), None
     # 1) on baseline (no edits) the feature tests must fail
+    status("gate1", "Check 1 of 3: the new tests must FAIL on the unmodified code")
     sh(["git", "checkout", "--", "."], wt)
     fail_res, _ = run_pytest(wt, ids)
     still_passing = [i for i in ids if fail_res.get(i) == "PASSED"]
@@ -253,6 +283,7 @@ def validate(slug, cand):
         return False, ("These new tests already PASS on the unmodified baseline, so they do not test the feature: "
                        + ", ".join(still_passing)), None
     # 2) apply edits, then feature tests must pass
+    status("gate2", "Check 2 of 3: the new tests must PASS after the edits")
     apply_edits(wt, cand["edits"])
     feat_res, feat_out = run_pytest(wt, ids)
     bad = [i for i in ids if feat_res.get(i) != "PASSED"]
@@ -260,6 +291,7 @@ def validate(slug, cand):
         tail = "\n".join(feat_out.splitlines()[-40:])
         return False, f"Feature tests failing after your edits: {bad}\n{tail}", None
     # 3) full existing suite must still pass (pass_to_pass)
+    status("gate3", "Check 3 of 3: the existing tests must still pass (no regressions)")
     base_ids = json.loads((WORK / "pass_to_pass_base.json").read_text())
     full_res, full_out = run_pytest(wt, [])  # whole suite, same addopts as grader
     regress = [i for i in base_ids if full_res.get(i) not in ("PASSED", "SKIPPED", "XFAIL")]
@@ -357,7 +389,10 @@ def main(n=5):
     WORK.mkdir(exist_ok=True)
     if not (REPO / ".git").exists():
         sys.exit("repo-click clone missing")
+    status("baseline", "Recording the existing test baseline inside the Linux container",
+           target=n, accepted=[], current=1)
     compute_pass_to_pass()
+    accepted = []  # tasks accepted in this run; the UI shows exactly these
     # keep tasks already accepted in earlier runs; track how many are pre-existing
     initial = sorted(p.name for p in TASKS.iterdir() if (p / "task.toml").exists())
     done = list(initial)
@@ -368,12 +403,14 @@ def main(n=5):
             taken.append(json.loads(m.group(1)))
     # cycle through every seed (up to 3 passes) until n NEW tasks are accepted
     for seed_idx in range(len(SEEDS) * 3):
-        if len(done) - len(initial) >= n:
+        if len(accepted) >= n:
             break
         seed = SEEDS[seed_idx % len(SEEDS)]
         feedback = None
         for attempt in range(1, 7):
-            print(f"[{len(done)+1}/{n}] seed {seed_idx+1} attempt {attempt}: {seed[0]}")
+            status("propose", "Choosing a feature idea", focus=seed[0], attempt=attempt,
+                   max_attempts=6, current=min(len(accepted) + 1, n))
+            print(f"[{len(accepted)+1}/{n}] seed {seed_idx+1} attempt {attempt}: {seed[0]}")
             try:
                 cand = generate_candidate(seed_idx, seed, taken, feedback)
             except Exception as e:
@@ -388,14 +425,27 @@ def main(n=5):
             except Exception as e:
                 ok, feedback, info = False, f"Validation error: {e}", None
             if ok:
+                status("write", f"Writing tasks/{slug} as a Harbor task package")
                 write_package(slug, cand, info)
                 taken.append(cand["title"])
                 done.append(slug)
+                accepted.append(slug)
                 print(f"  OK -> tasks/{slug}")
+                status("write", f"Accepted tasks/{slug}", accepted=list(accepted), last_rejection="")
                 break
             print("  rejected:", feedback.splitlines()[0][:200])
+            status("propose", "Candidate rejected; trying again",
+                   last_rejection=feedback.splitlines()[0][:200])
+    final = f"Finished: {len(accepted)} of {n} new tasks accepted"
+    if len(accepted) < n:
+        final += " (ran out of focus areas before the target)"
+    status("done", final, accepted=list(accepted))
     print("tasks:", done)
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 5)
+    try:
+        main(int(sys.argv[1]) if len(sys.argv) > 1 else 5)
+    except BaseException as e:  # report the failure to the UI, then re-raise
+        status("error", f"{type(e).__name__}: {e}")
+        raise

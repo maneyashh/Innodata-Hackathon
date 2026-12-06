@@ -1,14 +1,16 @@
 """Tiny local UI server for the Coding Task Factory. Run: python ui/server.py
 Then open http://localhost:8765 in your browser. Standard library only."""
-import json, re, subprocess, sys, threading, time, tomllib, pathlib
+import json, os, subprocess, sys, threading, time, tomllib, pathlib
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TASKS = ROOT / "tasks"
 JOBS = ROOT / "jobs"
-LOG = ROOT / "work" / "ui_generate.log"
+WORK = ROOT / "work"
+LOG = WORK / "ui_generate.log"
+STATUS = WORK / "status.json"  # written by factory/generate.py at every stage
 PAGE = pathlib.Path(__file__).with_name("index.html")
-STATE = {"proc": None, "since": None}  # since: start time of the latest generation
+STATE = {"proc": None, "started": False}  # started: a generation was launched by this server
 lock = threading.Lock()
 
 
@@ -22,26 +24,15 @@ def reward(agent, slug):
         return None
 
 
-def list_tasks():
-    out = []
-    if STATE["since"] is None:  # nothing generated yet in this session
-        return out
-    for t in sorted(TASKS.iterdir()):
-        if not (t / "task.toml").exists():
-            continue
-        if (t / "task.toml").stat().st_mtime < STATE["since"]:  # written by an older run
-            continue
-        meta = tomllib.loads((t / "task.toml").read_text(encoding="utf-8"))
-        instr = (t / "instruction.md").read_text(encoding="utf-8") if (t / "instruction.md").exists() else ""
-        out.append({
-            "slug": t.name,
-            "title": meta.get("metadata", {}).get("title", t.name),
-            "description": meta.get("task", {}).get("description", ""),
-            "instruction": instr,
-            "oracle": reward("oracle", t.name),
-            "nop": reward("nop", t.name),
-        })
-    return out
+def read_status():
+    for _ in range(5):  # the generator may be replacing the file right now
+        try:
+            return json.loads(STATUS.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            time.sleep(0.1)
+    return None
 
 
 def running():
@@ -49,18 +40,65 @@ def running():
     return p is not None and p.poll() is None
 
 
+def run_state():
+    """idle | running | done | failed. Only reflects runs started by this server."""
+    if running():
+        return "running"
+    s = read_status() if STATE["started"] else None
+    if s is None:
+        return "idle"
+    return "done" if s.get("stage") == "done" else "failed"
+
+
+def list_tasks():
+    """Only tasks accepted in the current run, in acceptance order."""
+    s = read_status() if STATE["started"] else None
+    out = []
+    for slug in (s or {}).get("accepted", []):
+        t = TASKS / slug
+        if not (t / "task.toml").exists():
+            continue
+        meta = tomllib.loads((t / "task.toml").read_text(encoding="utf-8"))
+        instr = (t / "instruction.md").read_text(encoding="utf-8") if (t / "instruction.md").exists() else ""
+        out.append({
+            "slug": slug,
+            "title": meta.get("metadata", {}).get("title", slug),
+            "description": meta.get("task", {}).get("description", ""),
+            "instruction": instr,
+            "oracle": reward("oracle", slug),
+            "nop": reward("nop", slug),
+        })
+    return out
+
+
+def status_payload():
+    s = read_status() if STATE["started"] else None
+    log = LOG.read_text(encoding="utf-8", errors="replace") if LOG.exists() else ""
+    code = STATE["proc"].returncode if STATE["proc"] is not None else None
+    return {"state": run_state(), "running": running(), "status": s,
+            "exit_code": code, "log": "\n".join(log.splitlines()[-40:])}
+
+
 def start_generate(n):
     with lock:
         if running():
             return False
-        STATE["since"] = time.time()
-        LOG.parent.mkdir(parents=True, exist_ok=True)
+        WORK.mkdir(parents=True, exist_ok=True)
+        now = time.time()
+        # Reset the status file so the page never shows an earlier run.
+        (WORK / "status.json").write_text(json.dumps({
+            "stage": "starting",
+            "detail": "Building the Docker image and starting the container. The first build can take several minutes.",
+            "target": n, "accepted": [], "current": 1, "max_attempts": 6,
+            "started": now, "updated": now,
+        }), encoding="utf-8")
+        STATE["started"] = True
         log = open(LOG, "w", encoding="utf-8")
         STATE["proc"] = subprocess.Popen(
             ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
              str(ROOT / "factory" / "run_in_docker.ps1"), str(n)],
             cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
-            env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"},
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
         )
         return True
 
@@ -85,8 +123,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/tasks":
             self._json({"tasks": list_tasks()})
         elif self.path == "/api/status":
-            text = LOG.read_text(encoding="utf-8", errors="replace") if LOG.exists() else ""
-            self._json({"running": running(), "log": "\n".join(text.splitlines()[-40:])})
+            self._json(status_payload())
         else:
             self._json({"error": "not found"}, 404)
 

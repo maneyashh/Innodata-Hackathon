@@ -55,10 +55,31 @@
   .stat b { display:block; font-size:28px; letter-spacing:-.02em; }
   .stat span { color:var(--mute); font-size:13px; }
 
-  #panel { display:none; border:1px solid var(--line); background:rgba(10,11,18,.7); border-radius:20px; padding:20px 22px; margin-bottom:28px; backdrop-filter:blur(14px); }
-  #panel strong { font-size:14px; display:flex; align-items:center; gap:10px; }
-  #panel strong::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--cyan); box-shadow:0 0 12px var(--cyan); animation:pulse 1.2s infinite; }
-  #panel pre { font-family:ui-monospace,Consolas,monospace; color:#b9bdca; font-size:12px; line-height:1.6; white-space:pre-wrap; margin:12px 0 0; max-height:240px; overflow:auto; }
+  /* live status bar */
+  #run { display:none; border:1px solid var(--line); background:rgba(10,11,18,.7); border-radius:20px; padding:22px 24px; margin-bottom:28px; backdrop-filter:blur(14px); }
+  #run.on { display:block; }
+  .run-top { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  #run-state { font-size:15px; font-weight:700; display:flex; align-items:center; gap:10px; }
+  #run-state::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--mute); }
+  #run.running #run-state::before { background:var(--cyan); box-shadow:0 0 12px var(--cyan); animation:pulse 1.2s infinite; }
+  #run.done #run-state::before { background:var(--ok); }
+  #run.failed #run-state::before { background:var(--bad); }
+  .meta { color:var(--mute); font-size:13px; font-variant-numeric:tabular-nums; }
+  .bar { height:8px; border-radius:999px; background:rgba(255,255,255,.07); overflow:hidden; margin:18px 0 20px; }
+  #bar-fill { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--violet),var(--cyan)); transition:width .6s ease; }
+  .steps { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(122px,1fr)); gap:10px; }
+  .step { font-size:12.5px; color:var(--mute); border:1px solid var(--line); border-radius:14px; padding:10px 12px; background:rgba(255,255,255,.02); display:flex; align-items:center; gap:8px; }
+  .step::before { content:""; width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.2); flex:none; }
+  .step.done { color:var(--ink); }
+  .step.done::before { background:var(--ok); }
+  .step.current { color:var(--ink); border-color:rgba(34,211,238,.45); }
+  .step.current::before { background:var(--cyan); box-shadow:0 0 10px var(--cyan); animation:pulse 1.2s infinite; }
+  .step.failed { color:var(--bad); border-color:rgba(251,113,133,.45); }
+  .step.failed::before { background:var(--bad); }
+  #run-detail { margin:18px 0 0; font-size:14px; line-height:1.55; }
+  #run-meta { margin:6px 0 0; color:var(--mute); font-size:12.5px; }
+  #run-reject { margin:10px 0 0; color:var(--bad); font-size:12.5px; line-height:1.5; }
+  #run pre { font-family:ui-monospace,Consolas,monospace; color:#b9bdca; font-size:12px; line-height:1.6; white-space:pre-wrap; margin:12px 0 0; max-height:240px; overflow:auto; }
   @keyframes pulse { 50% { opacity:.25; } }
 
   .section-h { font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--mute); margin:0 0 16px; }
@@ -107,22 +128,48 @@
     <div class="stat"><b>0</b><span>regressions allowed</span></div>
   </div>
 
-  <div id="panel"><strong id="state">Working…</strong><pre id="log"></pre></div>
+  <section id="run">
+    <div class="run-top">
+      <div id="run-state">Starting</div>
+      <div class="meta" id="run-time"></div>
+    </div>
+    <div class="bar"><span id="bar-fill"></span></div>
+    <ol class="steps" id="steps"></ol>
+    <p id="run-detail"></p>
+    <p id="run-meta"></p>
+    <p id="run-reject" hidden></p>
+    <details><summary>Raw log</summary><pre id="log"></pre></details>
+  </section>
+
   <div class="section-h">Generated tasks</div>
   <div id="list"><div class="empty">No tasks generated yet. Press “Generate 5 tasks”.</div></div>
   <footer>Harbor v0.25 task packages &middot; oracle + nop validated</footer>
 </div>
 <script>
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STEPS = [
+  ["starting", "Container"], ["baseline", "Baseline tests"], ["propose", "Propose feature"],
+  ["apply", "Apply edits"], ["gate1", "Check 1 · fails before"], ["gate2", "Check 2 · passes after"],
+  ["gate3", "Check 3 · no regressions"], ["write", "Write package"], ["done", "Done"],
+];
+const TARGET_DEFAULT = 5;
 const pill = (label, r) => {
   if (r === null || r === undefined) return `<span class="pill none">${label} · not run</span>`;
   if (label === "nop") return r === 0 ? `<span class="pill pass">nop · blocked (expected)</span>` : `<span class="pill fail">nop · passed (unexpected)</span>`;
   return r === 1 ? `<span class="pill pass">${label} · pass</span>` : `<span class="pill fail">${label} · fail</span>`;
 };
+const fmtTime = sec => { sec = Math.max(0, Math.round(sec)); const m = Math.floor(sec / 60), s = sec % 60; return `${m}:${String(s).padStart(2, "0")}`; };
+
 async function loadTasks() {
   const { tasks } = await (await fetch("/api/tasks")).json();
   const list = document.getElementById("list");
-  if (!tasks.length) { list.innerHTML = '<div class="empty">No tasks generated yet. Press “Generate 5 tasks”.</div>'; return; }
+  const key = JSON.stringify(tasks);
+  if (key === list.dataset.key) return; // nothing new: keep open panels as they are
+  list.dataset.key = key;
+  if (!tasks.length) {
+    list.innerHTML = '<div class="empty">' + (document.getElementById("gen").disabled ? "Generating live. Tasks appear here as they pass every check." : "No tasks generated yet. Press “Generate 5 tasks”.") + "</div>";
+    return;
+  }
   list.innerHTML = tasks.map((t, i) => `
     <div class="card">
       <div class="row">
@@ -136,22 +183,80 @@ async function loadTasks() {
       <details><summary>Show instruction</summary><pre class="ins">${esc(t.instruction)}</pre></details>
     </div>`).join("");
 }
-let timer = null;
-async function poll() {
-  const s = await (await fetch("/api/status")).json();
-  document.getElementById("log").textContent = s.log || "";
-  document.getElementById("state").textContent = s.running ? "Generating… this takes a few minutes" : "Finished";
-  document.getElementById("gen").disabled = s.running;
-  if (!s.running) { clearInterval(timer); timer = null; loadTasks(); }
+
+function renderRun(d) {
+  const run = document.getElementById("run");
+  if (d.state === "idle") { run.classList.remove("on"); return; }
+  run.classList.add("on");
+  const s = d.status || {};
+  const target = s.target || TARGET_DEFAULT;
+  const accepted = (s.accepted || []).length;
+  const stageIdx = Math.max(0, STEPS.findIndex(([k]) => k === s.stage));
+  const finished = d.state === "done";
+  const failed = d.state === "failed";
+  const current = Math.min(accepted + 1, target);
+
+  run.className = "on " + d.state;
+  const label = { running: `Running · task ${current} of ${target}`, done: `Finished · ${accepted} of ${target} new tasks`,
+                  failed: "Stopped · see the message below", idle: "Ready" }[d.state];
+  document.getElementById("run-state").textContent = label;
+
+  const started = s.started || Date.now() / 1000;
+  const end = d.running ? Date.now() / 1000 : (s.updated || started);
+  document.getElementById("run-time").textContent = `Elapsed ${fmtTime(end - started)}`;
+
+  // Progress: finished tasks plus the share of the current task's steps.
+  const frac = finished ? 1 : Math.min(1, (accepted + stageIdx / (STEPS.length - 1)) / target);
+  document.getElementById("bar-fill").style.width = (frac * 100).toFixed(1) + "%";
+
+  document.getElementById("steps").innerHTML = STEPS.map(([k, name], i) => {
+    let cls = "";
+    if (finished || i < stageIdx) cls = "done";
+    else if (i === stageIdx) cls = failed ? "failed" : "current";
+    return `<li class="step ${cls}">${esc(name)}</li>`;
+  }).join("");
+
+  document.getElementById("run-detail").textContent = failed && s.stage !== "error"
+    ? "The pipeline stopped during this step. The raw log shows why."
+    : (s.detail || "");
+  const meta = [];
+  if (d.running && s.focus) meta.push(`Focus: ${s.focus}`);
+  if (d.running && s.attempt) meta.push(`Attempt ${s.attempt} of ${s.max_attempts || 6}`);
+  document.getElementById("run-meta").textContent = meta.join(" · ");
+  const rej = document.getElementById("run-reject");
+  rej.hidden = !(d.running && s.last_rejection);
+  rej.textContent = s.last_rejection ? `Last candidate rejected: ${s.last_rejection}` : "";
+  document.getElementById("log").textContent = d.log || "";
 }
+
+let timer = null;
+let pressed = false; // tasks are fetched only after Generate has been pressed in this page session
+async function poll() {
+  let d;
+  try { d = await (await fetch("/api/status")).json(); } catch { return; }
+  const btn = document.getElementById("gen");
+  btn.disabled = d.running;
+  btn.textContent = d.running ? "Generating…" : "Generate 5 tasks";
+  if (d.state === "idle" && !pressed) return; // page open: show nothing until pressed
+  pressed = true;
+  renderRun(d);
+  if (d.running) {
+    if (!timer) timer = setInterval(poll, 1500);
+  } else if (timer) { clearInterval(timer); timer = null; }
+  loadTasks();
+}
+
 document.getElementById("gen").onclick = async () => {
-  document.getElementById("panel").style.display = "block";
-  document.getElementById("list").innerHTML = '<div class="empty">Generating live…</div>';
-  const r = await fetch("/api/generate", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ n: 5 }) });
+  pressed = true;
+  document.getElementById("list").dataset.key = "";
+  document.getElementById("list").innerHTML = '<div class="empty">Starting the pipeline…</div>';
+  const r = await fetch("/api/generate", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ n: TARGET_DEFAULT }) });
   if (r.status === 409) alert("A generation is already running.");
   poll();
-  timer = setInterval(poll, 3000);
 };
+
+// On open: only the status check runs. A generation already in progress is resumed.
+poll();
 </script>
 </body>
 </html>
